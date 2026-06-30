@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In — Universal CRM</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0F1117;
+    --surface: #171A23;
+    --surface2: #1E222D;
+    --border: #272C3A;
+    --primary: #6366F1;
+    --primary-light: #818CF8;
+    --success: #22C55E;
+    --warning: #F59E0B;
+    --muted: #94A3B8;
+    --muted-dark: #5B6478;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+  }
+  .font-display { font-family: 'Space Grotesk', sans-serif; }
+  .bg-surface { background: var(--surface); }
+  .bg-surface2 { background: var(--surface2); }
+  .border-custom { border: 1px solid var(--border) !important; }
+  .text-muted-custom { color: var(--muted) !important; }
+  .text-muted-dark { color: var(--muted-dark) !important; }
+  .text-primary-light { color: var(--primary-light) !important; }
+  .text-success-custom { color: var(--success) !important; }
+
+  .btn-primary-custom {
+    background: var(--primary);
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 0 0 1px rgba(99,102,241,0.15), 0 0 40px -10px rgba(99,102,241,0.35);
+    transition: background-color .2s ease;
+  }
+  .btn-primary-custom:hover { background: var(--primary-light); color: #fff; }
+
+  .btn-outline-custom {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: #fff;
+    transition: border-color .2s ease;
+  }
+  .btn-outline-custom:hover { border-color: var(--muted-dark); background: var(--surface); color: #fff; }
+
+  .form-control-custom {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: #fff;
+    font-size: .875rem;
+    padding: .625rem 1rem;
+  }
+  .form-control-custom::placeholder { color: var(--muted-dark); }
+  .form-control-custom:focus {
+    background: var(--surface);
+    color: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+  }
+
+  .form-check-input.custom-check {
+    background-color: var(--surface);
+    border-color: var(--border);
+  }
+  .form-check-input.custom-check:checked {
+    background-color: var(--primary);
+    border-color: var(--primary);
+  }
+  .form-check-input.custom-check:focus {
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+  }
+
+  .glow-ring { box-shadow: 0 0 0 1px rgba(99,102,241,0.15), 0 0 40px -10px rgba(99,102,241,0.35); }
+
+  .hero-panel {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 30% 20%, rgba(99,102,241,0.25), transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(34,197,94,0.12), transparent 50%),
+      var(--surface);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-fadeUp { animation: fadeUp .5s ease-out both; }
+  .delay-1 { animation-delay: .05s; }
+  @media (prefers-reduced-motion: reduce) { .animate-fadeUp { animation: none; } }
+
+  .password-toggle {
+    position: absolute;
+    right: .75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--muted-dark);
+    padding: 0;
+    cursor: pointer;
+  }
+  .password-toggle:hover { color: var(--muted); }
+
+  .check-icon {
+    width: 2rem; height: 2rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: .5rem;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--success);
+    flex-shrink: 0;
+  }
+
+  a { text-decoration: none; }
+  a.link-muted { color: var(--muted); }
+  a.link-muted:hover { color: #fff; }
+  a.link-primary-custom { color: var(--primary-light); font-weight: 500; }
+  a.link-primary-custom:hover { color: #fff; }
+
+  .invalid-feedback-custom {
+    display: none;
+    font-size: .75rem;
+    color: #f87171;
+    margin-top: .375rem;
+  }
+  .form-control-custom.is-invalid-custom { border-color: #f87171; }
+  .form-control-custom.is-invalid-custom ~ .invalid-feedback-custom { display: block; }
+</style>
+</head>
+<body>
+
+<div class="container-fluid p-0">
+  <div class="row g-0 min-vh-100">
+
+    <!-- Left: Brand panel -->
+    <div class="col-lg-6 hero-panel border-custom d-none d-lg-flex align-items-center justify-content-center p-5">
+      <div class="position-relative animate-fadeUp" style="max-width: 28rem; z-index: 1;">
+        <div class="d-flex align-items-center gap-3 mb-5">
+          <div class="font-display fw-bold d-flex align-items-center justify-content-center rounded-3 glow-ring"
+               style="width:2.5rem; height:2.5rem; background:var(--primary); font-size:1.125rem;">U</div>
+          <span class="font-display fw-semibold fs-5">Universal CRM</span>
+        </div>
+
+        <h1 class="font-display fw-semibold mb-4" style="font-size:2.25rem; line-height:1.2;">
+          Every customer relationship,<br>
+          <span class="text-primary-light">in one view.</span>
+        </h1>
+        <p class="text-muted-custom mb-5">
+          Track leads, manage your team, and close more deals without switching between five different tools.
+        </p>
+
+        <div class="d-flex flex-column gap-3">
+          <div class="d-flex align-items-center gap-3 text-muted-custom small">
+            <div class="check-icon">
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <span>Unified customer & lead pipeline</span>
+          </div>
+          <div class="d-flex align-items-center gap-3 text-muted-custom small">
+            <div class="check-icon">
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <span>Task & meeting scheduling built in</span>
+          </div>
+          <div class="d-flex align-items-center gap-3 text-muted-custom small">
+            <div class="check-icon">
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <span>Reports that update in real time</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Form panel -->
+    <div class="col-lg-6 d-flex align-items-center justify-content-center p-4 p-sm-5">
+      <div class="w-100 animate-fadeUp delay-1" style="max-width: 24rem;">
+
+        <div class="d-flex d-lg-none align-items-center gap-3 mb-5 justify-content-center">
+          <div class="font-display fw-bold d-flex align-items-center justify-content-center rounded-3 glow-ring"
+               style="width:2.25rem; height:2.25rem; background:var(--primary);">U</div>
+          <span class="font-display fw-semibold">Universal CRM</span>
+        </div>
+
+        <h2 class="font-display fw-semibold mb-2">Welcome back</h2>
+        <p class="text-muted-custom small mb-4">Sign in to access your dashboard</p>
+
+        <form id="loginForm" novalidate>
+          <div class="mb-3">
+            <label for="email" class="form-label small fw-medium text-white">Work email</label>
+            <input type="email" id="email" name="email" required autocomplete="email"
+                   placeholder="you@company.com" class="form-control form-control-custom rounded-3">
+            <div class="invalid-feedback-custom" id="email-error">Enter a valid work email to continue.</div>
+          </div>
+
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label for="password" class="form-label small fw-medium text-white mb-0">Password</label>
+              <a href="forgot-password.html" class="small link-primary-custom">Forgot password?</a>
+            </div>
+            <div class="position-relative">
+              <input type="password" id="password" name="password" required autocomplete="current-password"
+                     placeholder="••••••••" class="form-control form-control-custom rounded-3" style="padding-right: 2.75rem;">
+              <button type="button" id="togglePassword" class="password-toggle" aria-label="Show password">
+                <svg id="eyeIcon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-check d-flex align-items-center gap-2 mb-4">
+            <input type="checkbox" id="remember" class="form-check-input custom-check mt-0">
+            <label for="remember" class="form-check-label small text-muted-custom">Keep me signed in</label>
+          </div>
+
+          <button type="submit" class="btn btn-primary-custom w-100 rounded-3 py-2 small mb-4">Sign in</button>
+
+          <div class="d-flex align-items-center gap-3 mb-4">
+            <hr class="flex-grow-1 border-custom m-0">
+            <span class="text-muted-dark small flex-shrink-0">or continue with</span>
+            <hr class="flex-grow-1 border-custom m-0">
+          </div>
+
+          <button type="button" class="btn btn-outline-custom w-100 rounded-3 py-2 small d-flex align-items-center justify-content-center gap-2">
+            <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+            Google
+          </button>
+        </form>
+
+        <p class="text-center small text-muted-custom mt-4">
+          Don't have an account? <a href="#" class="link-primary-custom">Contact your admin</a>
+        </p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const toggleBtn = document.getElementById('togglePassword');
+  const passwordInput = document.getElementById('password');
+  const eyeIcon = document.getElementById('eyeIcon');
+
+  toggleBtn.addEventListener('click', () => {
+    const isPassword = passwordInput.type === 'password';
+    passwordInput.type = isPassword ? 'text' : 'password';
+    toggleBtn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+    eyeIcon.innerHTML = isPassword
+      ? '<path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"/>'
+      : '<path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>';
+  });
+
+  const form = document.getElementById('loginForm');
+  const emailInput = document.getElementById('email');
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value);
+    emailInput.classList.toggle('is-invalid-custom', !emailValid);
+    if (emailValid) {
+      // No backend wired up — this is a UI-only design per project scope.
+      alert('UI demo only — backend not connected (per project requirements).');
+    }
+  });
+</script>
+</body>
+</html>

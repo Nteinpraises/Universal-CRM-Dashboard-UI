@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Universal CRM</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0F1117; --surface: #171A23; --surface2: #1E222D; --border: #272C3A;
+    --primary: #6366F1; --primary-light: #818CF8; --success: #22C55E;
+    --warning: #F59E0B; --danger: #EF4444; --muted: #94A3B8; --muted-dark: #5B6478;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { background: var(--bg); color: #fff; font-family: 'Inter', sans-serif; overflow: hidden; }
+  .font-display { font-family: 'Space Grotesk', sans-serif; }
+  .bg-surface { background: var(--surface); }
+  .bg-surface2 { background: var(--surface2); }
+  .border-custom { border: 1px solid var(--border) !important; }
+  .text-muted-custom { color: var(--muted) !important; }
+  .text-muted-dark { color: var(--muted-dark) !important; }
+  .text-primary-light { color: var(--primary-light) !important; }
+  .text-success-custom { color: var(--success) !important; }
+  .text-warning-custom { color: var(--warning) !important; }
+  .text-danger-custom { color: var(--danger) !important; }
+
+  .glow-ring { box-shadow: 0 0 0 1px rgba(99,102,241,0.15), 0 0 30px -10px rgba(99,102,241,0.35); }
+
+  /* Layout shell */
+  .app-shell { display: flex; height: 100vh; overflow: hidden; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 16rem; height: 100%; background: var(--surface); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; flex-shrink: 0;
+    position: fixed; z-index: 1040; top: 0; left: 0;
+    transform: translateX(-100%); transition: transform .25s ease;
+  }
+  .sidebar.show { transform: translateX(0); }
+  @media (min-width: 992px) {
+    .sidebar { position: static; transform: none; }
+  }
+  .sidebar-header { height: 4rem; display: flex; align-items: center; gap: .75rem; padding: 0 1.25rem; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .sidebar-nav { flex: 1; overflow-y: auto; padding: 1rem .75rem; }
+  .sidebar-section-label { font-size: .6875rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted-dark); font-weight: 600; padding: 0 .75rem; margin: 1.25rem 0 .5rem; }
+  .sidebar-section-label:first-child { margin-top: .25rem; }
+
+  .nav-link-custom {
+    display: flex; align-items: center; gap: .75rem; padding: .625rem .75rem; border-radius: .5rem;
+    font-size: .875rem; font-weight: 500; color: var(--muted); text-decoration: none; margin-bottom: 2px;
+    transition: background-color .15s ease, color .15s ease;
+  }
+  .nav-link-custom:hover { background: var(--surface2); color: #fff; }
+  .nav-link-custom.active {
+    background: linear-gradient(90deg, rgba(99,102,241,0.15), rgba(99,102,241,0.02));
+    border-left: 2px solid var(--primary); color: #fff; padding-left: calc(.75rem - 2px);
+  }
+  .nav-badge { margin-left: auto; background: rgba(99,102,241,0.2); color: var(--primary-light); font-size: .6875rem; font-weight: 600; padding: .125rem .4rem; border-radius: 999px; }
+
+  .sidebar-footer { padding: .75rem; border-top: 1px solid var(--border); flex-shrink: 0; }
+  .profile-row { display: flex; align-items: center; gap: .75rem; padding: .5rem; border-radius: .5rem; cursor: pointer; transition: background-color .15s ease; }
+  .profile-row:hover { background: var(--surface2); }
+
+  .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 1030; }
+  .sidebar-overlay.show { display: block; }
+  @media (min-width: 992px) { .sidebar-overlay { display: none !important; } }
+
+  /* Main area */
+  .main-area { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+
+  .topbar { height: 4rem; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 1rem; flex-shrink: 0; }
+  @media (min-width: 576px) { .topbar { padding: 0 1.5rem; } }
+
+  .search-input-custom {
+    background: var(--bg); border: 1px solid var(--border); color: #fff; font-size: .875rem;
+    padding: .5rem .75rem .5rem 2.25rem; border-radius: .5rem; max-width: 24rem; width: 100%;
+  }
+  .search-input-custom::placeholder { color: var(--muted-dark); }
+  .search-input-custom:focus { background: var(--bg); color: #fff; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,0.15); outline: none; }
+
+  .icon-btn { background: none; border: none; color: var(--muted); padding: .375rem; position: relative; transition: color .15s ease; }
+  .icon-btn:hover { color: #fff; }
+  .notif-dot { position: absolute; top: .25rem; right: .25rem; width: .5rem; height: .5rem; background: var(--danger); border-radius: 50%; }
+
+  .dropdown-menu-custom {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: .75rem; overflow: hidden;
+    box-shadow: 0 20px 40px rgba(0,0,0,.4); padding: 0; min-width: 20rem;
+  }
+  .dropdown-menu-custom.profile-menu { min-width: 13rem; padding: .375rem 0; }
+  .dropdown-header-custom { padding: .75rem 1rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: .875rem; }
+  .notif-item { padding: .75rem 1rem; border-bottom: 1px solid var(--border); cursor: pointer; transition: background-color .15s ease; }
+  .notif-item:last-child { border-bottom: none; }
+  .notif-item:hover { background: var(--surface); }
+  .dropdown-item-custom { display: block; padding: .5rem 1rem; font-size: .875rem; color: #fff; text-decoration: none; transition: background-color .15s ease; }
+  .dropdown-item-custom:hover { background: var(--surface); color: #fff; }
+  .dropdown-item-custom.danger { color: var(--danger); }
+
+  .content-scroll { flex: 1; overflow-y: auto; padding: 1rem; }
+  @media (min-width: 576px) { .content-scroll { padding: 1.5rem; } }
+
+  /* Stat cards */
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: .75rem; padding: 1.25rem; height: 100%; }
+  .stat-icon { width: 2.25rem; height: 2.25rem; border-radius: .5rem; display: flex; align-items: center; justify-content: center; }
+  .stat-trend { font-size: .75rem; font-weight: 500; display: flex; align-items: center; gap: .15rem; }
+
+  /* Chart card */
+  .chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: .75rem; padding: 1.25rem; height: 100%; }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: .5rem; height: 100%; justify-content: flex-end; }
+  .bar { width: 100%; border-radius: .375rem .375rem 0 0; background: rgba(99,102,241,0.25); transition: background-color .15s ease; }
+  .bar:hover { background: rgba(99,102,241,0.4); }
+  .bar.peak { background: var(--primary); box-shadow: 0 0 0 1px rgba(99,102,241,0.15), 0 0 30px -10px rgba(99,102,241,0.35); }
+  .bar.peak:hover { background: var(--primary-light); }
+
+  .activity-dot { width: .5rem; height: .5rem; border-radius: 50%; margin-top: .375rem; flex-shrink: 0; }
+
+  .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+  .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .animate-fadeUp { animation: fadeUp .45s ease-out both; }
+  @media (prefers-reduced-motion: reduce) { .animate-fadeUp { animation: none; } }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ============ SIDEBAR (reusable shell for Day 2-4 pages) ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="font-display fw-bold d-flex align-items-center justify-content-center rounded-3 glow-ring"
+           style="width:2rem; height:2rem; background:var(--primary); font-size:.875rem;">U</div>
+      <span class="font-display fw-semibold">Universal CRM</span>
+    </div>
+
+    <nav class="sidebar-nav scrollbar-thin">
+      <p class="sidebar-section-label">Main</p>
+
+      <a href="dashboard-bootstrap.html" class="nav-link-custom active">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>
+        Dashboard
+      </a>
+      <a href="#" class="nav-link-custom">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
+        Customers
+      </a>
+      <a href="#" class="nav-link-custom">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.562.562 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"/></svg>
+        Leads
+        <span class="nav-badge">12</span>
+      </a>
+      <a href="#" class="nav-link-custom">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        Employees
+      </a>
+
+      <p class="sidebar-section-label">Workspace</p>
+
+      <a href="#" class="nav-link-custom">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
+        Tasks
+      </a>
+      <a href="#" class="nav-link-custom">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Meetings
+      </a>
+      <a href="#" class="nav-link-custom">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
+        Calendar
+      </a>
+      <a href="#" class="nav-link-custom">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+        Reports
+      </a>
+
+      <p class="sidebar-section-label">Account</p>
+
+      <a href="#" class="nav-link-custom">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 010 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.991a7.665 7.665 0 010-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.28z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        Settings
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="profile-row">
+        <img src="https://i.pravatar.cc/64?img=12" alt="" class="rounded-circle border-custom" style="width:2.25rem; height:2.25rem;">
+        <div class="flex-grow-1 min-w-0">
+          <p class="mb-0 small fw-medium text-white text-truncate">Praises Ntein</p>
+          <p class="mb-0 text-muted-dark text-truncate" style="font-size:.75rem;">Admin</p>
+        </div>
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" class="text-muted-dark flex-shrink-0"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9"/></svg>
+      </div>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main-area">
+
+    <!-- TOP NAVBAR (reusable shell) -->
+    <header class="topbar">
+      <div class="d-flex align-items-center gap-3 flex-grow-1 min-w-0">
+        <button class="icon-btn d-lg-none" id="sidebarToggle" aria-label="Open menu">
+          <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+        </button>
+        <div class="position-relative d-none d-sm-block" style="max-width:24rem; width:100%;">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" class="position-absolute text-muted-dark" style="left:.75rem; top:50%; transform:translateY(-50%);"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+          <input type="text" placeholder="Search customers, leads, tasks..." class="search-input-custom">
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2 gap-sm-3 flex-shrink-0">
+        <button class="icon-btn d-sm-none" aria-label="Search">
+          <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+        </button>
+
+        <div class="dropdown">
+          <button class="icon-btn dropdown-toggle-no-caret" id="notifBtn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-label="Notifications">
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/></svg>
+            <span class="notif-dot"></span>
+          </button>
+          <div class="dropdown-menu dropdown-menu-end dropdown-menu-custom">
+            <div class="dropdown-header-custom">
+              <span>Notifications</span>
+              <span class="text-primary-light" style="font-size:.75rem; cursor:pointer;">Mark all read</span>
+            </div>
+            <div style="max-height:18rem; overflow-y:auto;" class="scrollbar-thin">
+              <div class="notif-item">
+                <p class="mb-1 small text-white">New lead assigned: <span class="fw-medium">Acme Corp</span></p>
+                <p class="mb-0 text-muted-dark" style="font-size:.75rem;">2 minutes ago</p>
+              </div>
+              <div class="notif-item">
+                <p class="mb-1 small text-white">Meeting starts in 30 minutes</p>
+                <p class="mb-0 text-muted-dark" style="font-size:.75rem;">28 minutes ago</p>
+              </div>
+              <div class="notif-item">
+                <p class="mb-1 small text-white">Task <span class="fw-medium">"Send proposal"</span> overdue</p>
+                <p class="mb-0 text-muted-dark" style="font-size:.75rem;">3 hours ago</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="vr d-none d-sm-block" style="opacity:.15; height:1.5rem;"></div>
+
+        <div class="dropdown">
+          <button class="btn d-flex align-items-center gap-2 dropdown-toggle-no-caret p-1" id="profileBtn" data-bs-toggle="dropdown" data-bs-auto-close="outside" style="background:transparent; border:none;">
+            <img src="https://i.pravatar.cc/64?img=12" alt="" class="rounded-circle border-custom" style="width:2rem; height:2rem;">
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" class="d-none d-sm-block text-muted-dark"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+          </button>
+          <div class="dropdown-menu dropdown-menu-end dropdown-menu-custom profile-menu">
+            <a href="#" class="dropdown-item-custom">My Profile</a>
+            <a href="#" class="dropdown-item-custom">Account Settings</a>
+            <hr class="border-custom my-1">
+            <a href="login-bootstrap.html" class="dropdown-item-custom danger">Sign out</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <main class="content-scroll scrollbar-thin">
+
+      <div class="mb-4 animate-fadeUp">
+        <h1 class="font-display fw-semibold h3 mb-1">Good morning, Praises</h1>
+        <p class="text-muted-custom small mb-0">Here's what's happening across your pipeline today.</p>
+      </div>
+
+      <!-- STAT CARDS -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+          <div class="stat-card animate-fadeUp">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="stat-icon" style="background:rgba(99,102,241,0.15); color:var(--primary-light);">
+                <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
+              </div>
+              <span class="stat-trend text-success-custom">
+                <svg width="12" height="12" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 17a.75.75 0 01-.75-.75V5.612L5.29 9.77a.75.75 0 01-1.08-1.04l5.25-5.5a.75.75 0 011.08 0l5.25 5.5a.75.75 0 11-1.08 1.04l-3.96-4.158V16.25A.75.75 0 0110 17z" clip-rule="evenodd"/></svg>
+                12.5%
+              </span>
+            </div>
+            <p class="font-display fw-semibold h4 mb-1">2,847</p>
+            <p class="text-muted-dark mb-0" style="font-size:.75rem;">Total Customers</p>
+          </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+          <div class="stat-card animate-fadeUp">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="stat-icon" style="background:rgba(245,158,11,0.15); color:var(--warning);">
+                <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.562.562 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"/></svg>
+              </div>
+              <span class="stat-trend text-success-custom">
+                <svg width="12" height="12" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 17a.75.75 0 01-.75-.75V5.612L5.29 9.77a.75.75 0 01-1.08-1.04l5.25-5.5a.75.75 0 011.08 0l5.25 5.5a.75.75 0 11-1.08 1.04l-3.96-4.158V16.25A.75.75 0 0110 17z" clip-rule="evenodd"/></svg>
+                4.2%
+              </span>
+            </div>
+            <p class="font-display fw-semibold h4 mb-1">312</p>
+            <p class="text-muted-dark mb-0" style="font-size:.75rem;">Active Leads</p>
+          </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+          <div class="stat-card animate-fadeUp">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="stat-icon" style="background:rgba(34,197,94,0.15); color:var(--success);">
+                <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              </div>
+              <span class="stat-trend text-muted-dark">No change</span>
+            </div>
+            <p class="font-display fw-semibold h4 mb-1">48</p>
+            <p class="text-muted-dark mb-0" style="font-size:.75rem;">Employees</p>
+          </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+          <div class="stat-card animate-fadeUp">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="stat-icon" style="background:rgba(239,68,68,0.15); color:var(--danger);">
+                <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+              </div>
+              <span class="stat-trend text-danger-custom">
+                <svg width="12" height="12" fill="currentColor" viewBox="0 0 20 20" style="transform:rotate(180deg)"><path fill-rule="evenodd" d="M10 17a.75.75 0 01-.75-.75V5.612L5.29 9.77a.75.75 0 01-1.08-1.04l5.25-5.5a.75.75 0 011.08 0l5.25 5.5a.75.75 0 11-1.08 1.04l-3.96-4.158V16.25A.75.75 0 0110 17z" clip-rule="evenodd"/></svg>
+                6 overdue
+              </span>
+            </div>
+            <p class="font-display fw-semibold h4 mb-1">23</p>
+            <p class="text-muted-dark mb-0" style="font-size:.75rem;">Pending Tasks</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHART + ACTIVITY ROW -->
+      <div class="row g-3 mb-4">
+
+        <div class="col-12 col-lg-8">
+          <div class="chart-card animate-fadeUp">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+              <div>
+                <p class="font-display fw-semibold h5 mb-1">Revenue Overview</p>
+                <p class="text-muted-dark mb-0" style="font-size:.75rem;">Last 7 months</p>
+              </div>
+              <select class="form-select form-select-sm" style="background:var(--bg); border:1px solid var(--border); color:var(--muted); width:auto; font-size:.75rem;">
+                <option>This Year</option>
+                <option>Last Year</option>
+              </select>
+            </div>
+            <!-- Dummy bar chart, UI only, no live data -->
+            <div class="d-flex align-items-end gap-2 gap-sm-3" style="height:11rem;">
+              <div class="bar-col"><div class="bar" style="height:55%"></div><span class="text-muted-dark" style="font-size:.6875rem;">Jan</span></div>
+              <div class="bar-col"><div class="bar" style="height:70%"></div><span class="text-muted-dark" style="font-size:.6875rem;">Feb</span></div>
+              <div class="bar-col"><div class="bar" style="height:45%"></div><span class="text-muted-dark" style="font-size:.6875rem;">Mar</span></div>
+              <div class="bar-col"><div class="bar peak" style="height:90%"></div><span class="text-white fw-medium" style="font-size:.6875rem;">Apr</span></div>
+              <div class="bar-col"><div class="bar" style="height:62%"></div><span class="text-muted-dark" style="font-size:.6875rem;">May</span></div>
+              <div class="bar-col"><div class="bar" style="height:78%"></div><span class="text-muted-dark" style="font-size:.6875rem;">Jun</span></div>
+              <div class="bar-col"><div class="bar" style="height:50%"></div><span class="text-muted-dark" style="font-size:.6875rem;">Jul</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+          <div class="chart-card animate-fadeUp">
+            <p class="font-display fw-semibold h5 mb-4">Recent Activity</p>
+            <div class="d-flex flex-column gap-4">
+              <div class="d-flex gap-3">
+                <div class="activity-dot" style="background:var(--success);"></div>
+                <div class="min-w-0">
+                  <p class="mb-1 small text-white">Deal closed with <span class="fw-medium">Nova Tech</span></p>
+                  <p class="mb-0 text-muted-dark" style="font-size:.75rem;">10 minutes ago</p>
+                </div>
+              </div>
+              <div class="d-flex gap-3">
+                <div class="activity-dot" style="background:var(--primary);"></div>
+                <div class="min-w-0">
+                  <p class="mb-1 small text-white">New lead added by <span class="fw-medium">Sarah K.</span></p>
+                  <p class="mb-0 text-muted-dark" style="font-size:.75rem;">1 hour ago</p>
+                </div>
+              </div>
+              <div class="d-flex gap-3">
+                <div class="activity-dot" style="background:var(--warning);"></div>
+                <div class="min-w-0">
+                  <p class="mb-1 small text-white">Meeting rescheduled to <span class="fw-medium">Friday</span></p>
+                  <p class="mb-0 text-muted-dark" style="font-size:.75rem;">3 hours ago</p>
+                </div>
+              </div>
+              <div class="d-flex gap-3">
+                <div class="activity-dot" style="background:var(--muted-dark);"></div>
+                <div class="min-w-0">
+                  <p class="mb-1 small text-white">Task <span class="fw-medium">"Send proposal"</span> marked done</p>
+                  <p class="mb-0 text-muted-dark" style="font-size:.75rem;">Yesterday</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Mobile sidebar toggle (Bootstrap's JS handles the dropdowns automatically via data-bs-toggle)
+  const sidebar = document.getElementById('sidebar');
+  const sidebarToggle = document.getElementById('sidebarToggle');
+  const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+  function openSidebar() {
+    sidebar.classList.add('show');
+    sidebarOverlay.classList.add('show');
+  }
+  function closeSidebar() {
+    sidebar.classList.remove('show');
+    sidebarOverlay.classList.remove('show');
+  }
+  sidebarToggle.addEventListener('click', openSidebar);
+  sidebarOverlay.addEventListener('click', closeSidebar);
+</script>
+</body>
+</html>
